@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Canvas Font Size Adjustment</title>
+</head>
+<body>
+  <canvas id="myCanvas" width="400" height="200" style="border:1px solid #000;"></canvas>
+  <script>
+    /**
+     * Adjusts the font size of a text to fit within a maximum width.
+     * @param {string} text - The text to be rendered.
+     * @param {number} maxWidth - The maximum width the text should occupy.
+     * @param {CanvasRenderingContext2D} ctx - The 2D rendering context of the canvas.
+     * @param {number} fontSize - The initial font size.
+     * @param {boolean} isBold - A boolean indicating whether the font should be bold.
+     * @returns {number} The adjusted font size.
+     */
+    function adjustFontSize(text, maxWidth, ctx, fontSize, isBold) {
+      let currentFontSize = fontSize;
+
+      // Set the initial font style
+      if (isBold) {
+        ctx.font = `bold ${currentFontSize}px Arial`;
+      } else {
+        ctx.font = `${currentFontSize}px Arial`;
+      }
+
+      let textWidth = ctx.measureText(text).width;
+
+      // Reduce font size until it fits within the maxWidth
+      while (textWidth > maxWidth) {
+        currentFontSize *= 0.95; // Using a more gradual reduction
+        if (isBold) {
+          ctx.font = `bold ${currentFontSize}px Arial`;
+        } else {
+          ctx.font = `${currentFontSize}px Arial`;
+        }
+        textWidth = ctx.measureText(text).width;
+
+        // Failsafe to prevent infinite loops with very small font sizes
+        if (currentFontSize < 1) {
+            break;
+        }
+      }
+
+      return currentFontSize;
+    }
+
+    // --- Example Usage ---
+    const canvas = document.getElementById('myCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const sampleText = "This is a long text that needs to be resized.";
+    const maxWidth = 380; // Max width inside the canvas (with some padding)
+    let initialFontSize = 40;
+    let isBold = true;
+
+    // Adjust the font size
+    const adjustedSize = adjustFontSize(sampleText, maxWidth, ctx, initialFontSize, isBold);
+
+    // Apply the final font settings and draw the text
+    if (isBold) {
+        ctx.font = `bold ${adjustedSize}px Arial`;
+    } else {
+        ctx.font = `${adjustedSize}px Arial`;
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(sampleText, canvas.width / 2, canvas.height / 2);
+
+    console.log(`Initial font size: ${initialFontSize}px, Adjusted font size: ${adjustedSize.toFixed(2)}px`);
+
+  </script>
+</body>
+</html>
